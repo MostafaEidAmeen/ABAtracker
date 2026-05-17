@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABA Tracker – تسجيل الدخول</title>
+<style>
+/* ============ RESET & VARS ============ */
+/* ============ LOGIN SCREEN ============ */
+#screen-login { min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); padding:20px; }
+.login-box { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); width:100%; max-width:400px; padding:0; overflow:hidden; }
+.login-logo { text-align:center; padding:32px 24px 20px; border-bottom:1px solid var(--border); }
+.login-logo .g-logo { font-size:28px; font-weight:700; letter-spacing:-1px; margin-bottom:8px; }
+.login-logo .g-logo span:nth-child(1){color:#4285F4}
+.login-logo .g-logo span:nth-child(2){color:#EA4335}
+.login-logo .g-logo span:nth-child(3){color:#FBBC05}
+.login-logo .g-logo span:nth-child(4){color:#4285F4}
+.login-logo .g-logo span:nth-child(5){color:#34A853}
+.login-logo .g-logo span:nth-child(6){color:#EA4335}
+.login-logo p { font-size:13px; color:var(--text-muted); margin-top:6px; }
+.login-body { padding:24px; }
+.login-step { display:none; }
+.login-step.active { display:block; }
+.login-avatar-circle { width:64px; height:64px; border-radius:50%; margin:0 auto 10px; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; }
+.login-name-display { text-align:center; font-size:16px; font-weight:600; margin-bottom:4px; }
+.login-email-display { text-align:center; font-size:13px; color:var(--text-muted); margin-bottom:20px; }
+.login-field { margin-bottom:14px; }
+.login-field label { font-size:12px; color:var(--text-muted); font-weight:600; display:block; margin-bottom:5px; }
+.login-field input { width:100%; padding:11px 14px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:15px; font-family:inherit; outline:none; transition:border-color 0.2s; }
+.login-field input:focus { border-color:#4285F4; }
+.pin-inputs { display:flex; gap:10px; justify-content:center; margin:16px 0; }
+.pin-input { width:52px; height:58px; border:1.5px solid var(--border); border-radius:var(--radius-sm); font-size:22px; font-weight:700; text-align:center; outline:none; transition:border-color 0.2s; font-family:monospace; }
+.pin-input:focus { border-color:#4285F4; }
+.login-btn { width:100%; padding:12px; background:#4285F4; color:#fff; border:none; border-radius:var(--radius-sm); font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; transition:background 0.2s; margin-top:4px; }
+.login-btn:hover { background:#3367d6; }
+.login-btn-secondary { width:100%; padding:10px; background:none; color:#4285F4; border:1px solid #4285F4; border-radius:var(--radius-sm); font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; margin-top:8px; transition:all 0.2s; }
+.login-btn-secondary:hover { background:#E6F1FB; }
+.login-error { background:#FCEBEB; color:#A32D2D; font-size:12px; padding:8px 12px; border-radius:var(--radius-xs); margin-bottom:12px; display:none; }
+.login-error.show { display:block; }
+.login-divider { display:flex; align-items:center; gap:10px; margin:16px 0; color:var(--text-muted); font-size:12px; }
+.login-divider::before,.login-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.accounts-list { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+.account-item { display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; transition:background 0.15s; }
+.account-item:hover { background:var(--bg); }
+.account-avatar { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; flex-shrink:0; }
+.account-info { flex:1; }
+.account-name { font-size:14px; font-weight:600; }
+.account-email { font-size:11px; color:var(--text-muted); }
+.account-del { width:24px; height:24px; border:none; background:none; cursor:pointer; color:var(--text-muted); font-size:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.account-del:hover { background:var(--red-light); color:var(--red); }
+/* Header teacher badge */
+.teacher-badge { display:flex; align-items:center; gap:6px; cursor:pointer; }
+.teacher-avatar-sm { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; background:rgba(255,255,255,0.25); color:#fff; }
+.teacher-name-sm { font-size:12px; font-weight:600; opacity:0.9; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --teal:#0F6E56; --teal-light:#E1F5EE; --teal-mid:#1D9E75;
+  --blue:#185FA5; --blue-light:#E6F1FB;
+  --amber:#BA7517; --amber-light:#FAEEDA;
+  --red:#A32D2D; --red-light:#FCEBEB;
+  --purple:#534AB7; --purple-light:#EEEDFE;
+  --border:#e0e0e0; --bg:#f5f6fa; --white:#fff;
+  --text:#1a1a1a; --text-muted:#6b7280;
+  --radius:14px; --radius-sm:9px; --radius-xs:6px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+body { font-family:'Segoe UI',Tahoma,Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+.screen { display:none; }
+.screen.active { display:block; }
+
+/* HEADER */
+.app-header { background:var(--teal); color:#fff; padding:14px 16px 12px; position:sticky; top:0; z-index:200; display:flex; align-items:center; gap:10px; }
+.back-btn { width:32px; height:32px; border:none; background:rgba(255,255,255,0.2); border-radius:8px; cursor:pointer; color:#fff; font-size:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:700; }
+.header-info { flex:1; }
+.app-header h1 { font-size:16px; font-weight:700; }
+.app-header p { font-size:11px; opacity:0.85; margin-top:1px; }
+.header-actions { display:flex; gap:6px; }
+.icon-btn { width:32px; height:32px; border:none; background:rgba(255,255,255,0.2); border-radius:8px; cursor:pointer; color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; }
+
+/* ROSTER */
+#screen-roster { padding-bottom:90px; }
+.roster-body { padding:14px; }
+.class-filter { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; margin-bottom:14px; }
+.class-filter::-webkit-scrollbar { display:none; }
+.class-chip { flex-shrink:0; padding:5px 14px; border-radius:20px; border:1px solid var(--border); background:var(--white); font-size:12px; font-weight:600; cursor:pointer; color:var(--text-muted); transition:all 0.2s; }
+.class-chip.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+.roster-search { position:relative; margin-bottom:14px; }
+.roster-search input { width:100%; padding:9px 12px 9px 36px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:14px; background:var(--white); outline:none; font-family:inherit; }
+.roster-search input:focus { border-color:var(--teal-mid); }
+.roster-search .si { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:16px; }
+.roster-empty { text-align:center; padding:50px 20px; color:var(--text-muted); }
+.roster-empty .big-icon { font-size:52px; margin-bottom:12px; }
+.roster-empty p { font-size:14px; margin-bottom:6px; }
+.students-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.student-card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); padding:14px 12px; cursor:pointer; transition:all 0.2s; position:relative; box-shadow:var(--shadow); }
+.student-card:active { transform:scale(0.97); }
+.s-avatar { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px; }
+.s-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+.s-class { font-size:11px; color:var(--text-muted); }
+.s-meta { margin-top:8px; display:flex; gap:4px; flex-wrap:wrap; }
+.s-badge { font-size:10px; padding:2px 7px; border-radius:10px; font-weight:600; }
+.del-btn { position:absolute; top:8px; left:8px; width:22px; height:22px; background:var(--red-light); border:none; border-radius:50%; cursor:pointer; font-size:11px; color:var(--red); display:none; align-items:center; justify-content:center; }
+.student-card.edit-mode .del-btn { display:flex; }
+.roster-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px; }
+.r-stat { background:var(--white); border-radius:var(--radius-sm); padding:12px; text-align:center; border:1px solid var(--border); }
+.r-stat .rv { font-size:22px; font-weight:700; }
+.r-stat .rl { font-size:10px; color:var(--text-muted); margin-top:2px; }
+.fab { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--teal); color:#fff; border:none; border-radius:28px; padding:13px 24px; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 4px 20px rgba(15,110,86,0.4); z-index:150; display:flex; align-items:center; gap:8px; transition:all 0.2s; }
+.fab:active { transform:translateX(-50%) scale(0.97); }
+
+/* MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:500; display:none; align-items:flex-end; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-sheet { background:var(--white); border-radius:20px 20px 0 0; width:100%; max-width:480px; padding:20px; max-height:90vh; overflow-y:auto; animation:slideUp 0.3s ease; }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:40px; height:4px; background:#ddd; border-radius:4px; margin:0 auto 16px; }
+.modal-title { font-size:17px; font-weight:700; margin-bottom:16px; }
+.emoji-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.emoji-opt { width:38px; height:38px; border-radius:10px; border:2px solid var(--border); background:var(--bg); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+.emoji-opt.selected { border-color:var(--teal); background:var(--teal-light); }
+.color-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.color-opt { width:28px; height:28px; border-radius:50%; cursor:pointer; border:3px solid transparent; transition:all 0.15s; }
+.color-opt.selected { border-color:#333; transform:scale(1.15); }
+
+/* STUDENT SCREEN */
+#screen-student { padding-bottom:72px; }
+.page { display:none; padding:14px; }
+.page.active { display:block; }
+
+/* SHARED */
+.card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); margin-bottom:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,0.05); }
+.card-header { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.card-header .icon { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+.card-header h2 { font-size:14px; font-weight:700; }
+.card-header small { font-size:11px; color:var(--text-muted); display:block; }
+.card-body { padding:14px 16px; }
+label { font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px; font-weight:600; }
+input[type=text],input[type=date],input[type=number],select,textarea { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:14px; background:var(--white); color:var(--text); font-family:inherit; transition:border-color 0.2s; outline:none; }
+input:focus,select:focus,textarea:focus { border-color:var(--teal-mid); }
+textarea { resize:vertical; min-height:70px; }
+.field { margin-bottom:12px; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.abc-row { background:var(--bg); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px; border:1px solid var(--border); }
+.abc-row-num { font-size:11px; font-weight:700; color:var(--teal); margin-bottom:8px; }
+.intensity-group { display:flex; gap:6px; flex-wrap:wrap; }
+.int-btn { padding:5px 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg); cursor:pointer; font-size:12px; font-weight:700; transition:all 0.15s; }
+.int-btn.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+.pct-item { background:var(--bg); border-radius:var(--radius-sm); padding:12px 14px; border:1px solid var(--border); margin-bottom:10px; }
+.pct-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.pct-label { font-size:12px; font-weight:700; color:var(--text); }
+.pct-value-badge { font-size:15px; font-weight:700; min-width:42px; text-align:center; padding:2px 8px; border-radius:8px; }
+.pct-bar-wrap { height:12px; background:#e5e7eb; border-radius:10px; overflow:hidden; margin-bottom:8px; cursor:pointer; position:relative; }
+.pct-bar-fill { height:100%; border-radius:10px; transition:width 0.3s ease; }
+.pct-preset { padding:4px 9px; border-radius:6px; border:1px solid var(--border); background:var(--white); font-size:11px; font-weight:700; cursor:pointer; color:var(--text-muted); transition:all 0.15s; }
+.pct-preset.sel { color:#fff; border-color:transparent; }
+.pct-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 0 0; border-top:1px solid var(--border); margin-top:6px; }
+.pct-sum-item { text-align:center; }
+.pct-sum-val { font-size:18px; font-weight:700; }
+.pct-sum-lbl { font-size:10px; color:var(--text-muted); margin-top:1px; }
+.pct-add-row { display:flex; gap:8px; margin-bottom:10px; }
+.pct-add-row input { flex:1; }
+.btn-submit { width:100%; padding:14px; background:var(--teal); color:#fff; border:none; border-radius:var(--radius); font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; transition:background 0.2s; }
+.btn-submit:hover { background:var(--teal-mid); }
+.btn-add { padding:7px 14px; background:var(--teal-light); color:var(--teal); border:1px solid var(--teal-mid); border-radius:var(--radius-sm); font-size:12px; font-weight:700; cursor:pointer; }
+.toast { position:fixed; top:72px; left:50%; transform:translateX(-50%) translateY(-20px); background:#1a1a1a; color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; opacity:0; transition:all 0.3s; z-index:999; pointer-events:none; white-space:nowrap; max-width:90vw; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.setting-note { background:var(--amber-light); border-radius:var(--radius-sm); padding:10px 12px; font-size:12px; color:var(--amber); margin-bottom:14px; line-height:1.6; }
+.setting-note code { display:block; background:rgba(0,0,0,0.08); padding:6px 8px; border-radius:4px; margin-top:6px; font-size:11px; word-break:break-all; direction:ltr; text-align:left; }
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat-card { background:var(--bg); border-radius:var(--radius-sm); padding:12px; text-align:center; border:1px solid var(--border); }
+.stat-card .val { font-size:22px; font-weight:700; }
+.stat-card .lbl { font-size:11px; color:var(--text-muted); margin-top:2px; }
+.chip { display:inline-block; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:700; margin:2px; }
+.chip-teal { background:var(--teal-light); color:var(--teal); }
+.chip-amber { background:var(--amber-light); color:var(--amber); }
+.chip-purple { background:var(--purple-light); color:var(--purple); }
+
+/* TAB BAR */
+.tab-bar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--border); display:flex; z-index:200; overflow-x:auto; scrollbar-width:none; }
+.tab-bar::-webkit-scrollbar { display:none; }
+.tab-btn { flex:1; min-width:52px; padding:7px 4px 6px; border:none; background:none; cursor:pointer; color:var(--text-muted); display:flex; flex-direction:column; align-items:center; gap:2px; transition:color 0.2s; border-top:2px solid transparent; }
+.tab-btn.active { color:var(--teal); border-top-color:var(--teal); }
+.tab-btn svg { width:20px; height:20px; }
+.tab-btn span { font-size:9px; white-space:nowrap; }
+
+/* GOALS LIBRARY */
+.lib-filter-row { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; margin-bottom:10px; }
+.lib-filter-row::-webkit-scrollbar { display:none; }
+.lib-book-btn { flex-shrink:0; padding:5px 10px; border-radius:20px; border:1px solid var(--border); background:var(--bg); cursor:pointer; font-size:11px; font-weight:700; color:var(--text-muted); transition:all 0.2s; white-space:nowrap; }
+.lib-book-btn.active { background:var(--amber); color:#fff; border-color:var(--amber); }
+.lib-book-btn.all.active { background:var(--teal); border-color:var(--teal); }
+.lib-search { position:relative; margin-bottom:10px; }
+.lib-search input { padding-right:32px; }
+.lib-search .si { position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none; }
+.goals-lib-list { max-height:260px; overflow-y:auto; border:1px solid var(--border); border-radius:var(--radius-sm); }
+.goal-lib-item { display:flex; align-items:flex-start; gap:8px; padding:10px 12px; border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.15s; background:var(--white); }
+.goal-lib-item:last-child { border-bottom:none; }
+.goal-lib-item:hover { background:var(--teal-light); }
+.goal-lib-item .goal-text { flex:1; font-size:13px; line-height:1.5; }
+.goal-lib-item .goal-book { font-size:10px; color:var(--text-muted); margin-top:2px; }
+.goal-lib-item .add-icon { width:24px; height:24px; background:var(--teal); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; font-weight:700; }
+.goal-lib-item.added { opacity:0.5; pointer-events:none; }
+.goal-lib-item.added .add-icon { background:var(--gray,#888); }
+.book-badge { display:inline-block; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:700; margin-left:3px; }
+.b1{background:#e0f2fe;color:#0369a1} .b2{background:#f0fdf4;color:#15803d} .b3{background:#fef3c7;color:#92400e} .b4{background:#fce7f3;color:#9d174d} .b5{background:#ede9fe;color:#6d28d9} .b6{background:#ffedd5;color:#c2410c} .b7{background:#f1f5f9;color:#475569}
+.lib-empty { text-align:center; padding:24px; color:var(--text-muted); font-size:13px; }
+
+/* INDIVIDUAL PLAN */
+.plan-tabs { display:flex; border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; margin-bottom:14px; }
+.plan-tab { flex:1; padding:9px 4px; border:none; background:var(--bg); cursor:pointer; font-size:11px; font-weight:700; color:var(--text-muted); transition:all 0.2s; text-align:center; border-left:1px solid var(--border); }
+.plan-tab:first-child { border-left:none; }
+.plan-tab.active { background:var(--teal); color:#fff; }
+.plan-section { display:none; }
+.plan-section.active { display:block; }
+.goal-check-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-bottom:1px solid var(--border); background:var(--white); cursor:pointer; transition:background 0.15s; }
+.goal-check-item:hover { background:var(--teal-light); }
+.goal-check-item:last-child { border-bottom:none; }
+.goal-check-box { width:20px; height:20px; border:2px solid var(--border); border-radius:5px; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all 0.15s; margin-top:2px; font-size:13px; font-weight:700; }
+.goal-check-item.checked .goal-check-box { background:var(--teal); border-color:var(--teal); color:#fff; }
+.gc-text { font-size:13px; line-height:1.5; }
+.gc-meta { font-size:10px; color:var(--text-muted); margin-top:2px; }
+.behavior-target-item { background:var(--bg); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px; border:1px solid var(--border); }
+.bt-type-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:700; margin-bottom:8px; }
+.bt-increase { background:var(--teal-light); color:var(--teal); }
+.bt-decrease { background:var(--red-light); color:var(--red); }
+.plan-preview { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm); padding:16px; }
+.plan-preview h3 { font-size:15px; font-weight:700; color:var(--teal); margin-bottom:12px; text-align:center; border-bottom:2px solid var(--teal-light); padding-bottom:8px; }
+.preview-section { margin-bottom:14px; }
+.ps-title { font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.5px; }
+.ps-item { padding:6px 10px; background:var(--bg); border-radius:var(--radius-xs); margin-bottom:4px; font-size:13px; border-right:3px solid var(--teal); }
+.ps-item.red-border { border-right-color:var(--red); }
+.meta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+.meta-item { background:var(--bg); border-radius:var(--radius-xs); padding:8px 10px; }
+.mi-label { font-size:10px; color:var(--text-muted); margin-bottom:2px; }
+.mi-value { font-size:13px; font-weight:600; }
+@media print {
+  .tab-bar,.app-header,.plan-tabs,.btn-submit,.btn-add,.fab { display:none !important; }
+  .page { display:block !important; padding:0 !important; }
+  body { background:white; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════ SCREEN: LOGIN ════════════ -->
+<div class="screen active" id="screen-login">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px">
+    <div class="login-box">
+
+      <!-- LOGO -->
+      <div class="login-logo">
+        <div class="g-logo">
+          <span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:2px">تسجيل الدخول</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">ABA Tracker · نظام تتبع السلوك</div>
+      </div>
+
+      <div class="login-body">
+        <div class="login-error" id="loginError"></div>
+
+        <!-- STEP 1: SELECT ACCOUNT OR EMAIL -->
+        <div class="login-step active" id="lstep-accounts">
+          <div style="text-align:center;margin-bottom:16px">
+            <div style="font-size:16px;font-weight:600">اختر حسابك</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px">للمتابعة في ABA Tracker</div>
+          </div>
+          <div class="accounts-list" id="accountsList"></div>
+          <div class="login-divider">أو</div>
+          <button class="login-btn-secondary" onclick="gotoStep('lstep-email')">➕ إضافة حساب جديد</button>
+        </div>
+
+        <!-- STEP 2: ENTER EMAIL -->
+        <div class="login-step" id="lstep-email">
+          <div style="text-align:center;margin-bottom:20px">
+            <div style="font-size:16px;font-weight:600">إنشاء حساب أو تسجيل دخول</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px">أدخل بريدك الإلكتروني</div>
+          </div>
+          <div class="login-field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="loginEmail" placeholder="example@gmail.com" dir="ltr" onkeydown="if(event.key==='Enter')checkEmail()">
+          </div>
+          <button class="login-btn" onclick="checkEmail()">التالي</button>
+          <button class="login-btn-secondary" onclick="gotoStep('lstep-accounts')">رجوع</button>
+        </div>
+
+        <!-- STEP 3: REGISTER (new account) -->
+        <div class="login-step" id="lstep-register">
+          <div style="text-align:center;margin-bottom:20px">
+            <div style="font-size:16px;font-weight:600">إنشاء حساب جديد</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px" id="regEmailDisplay"></div>
+          </div>
+          <div class="login-field">
+            <label>الاسم الكامل</label>
+            <input type="text" id="regName" placeholder="Mr. Mostafa Eid">
+          </div>
+          <div class="login-field">
+            <label>الصف / المدرسة (اختياري)</label>
+            <input type="text" id="regSchool" placeholder="مدرسة الأمل - الصف D6">
+          </div>
+          <div class="login-field">
+            <label>الرمز السري PIN (4 أرقام)</label>
+            <div class="pin-inputs">
+              <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="rpin1" oninput="pinMove(this,'rpin2','')">
+              <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="rpin2" oninput="pinMove(this,'rpin3','rpin1')">
+              <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="rpin3" oninput="pinMove(this,'rpin4','rpin2')">
+              <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="rpin4" oninput="pinMove(this,'','rpin3')">
+            </div>
+          </div>
+          <button class="login-btn" onclick="doRegister()">إنشاء الحساب</button>
+          <button class="login-btn-secondary" onclick="gotoStep('lstep-email')">رجوع</button>
+        </div>
+
+        <!-- STEP 4: LOGIN PIN -->
+        <div class="login-step" id="lstep-pin">
+          <div style="text-align:center;margin-bottom:16px">
+            <div class="login-avatar-circle" id="pinAvatar" style="background:#E1F5EE;color:#0F6E56"></div>
+            <div class="login-name-display" id="pinNameDisplay">—</div>
+            <div class="login-email-display" id="pinEmailDisplay">—</div>
+          </div>
+          <div style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:4px">أدخل رمز PIN</div>
+          <div class="pin-inputs">
+            <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="lpin1" oninput="pinMove(this,'lpin2','')">
+            <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="lpin2" oninput="pinMove(this,'lpin3','lpin1')">
+            <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="lpin3" oninput="pinMove(this,'lpin4','lpin2')">
+            <input class="pin-input" type="password" maxlength="1" inputmode="numeric" id="lpin4" oninput="pinMove(this,'','lpin3');tryAutoLogin()">
+          </div>
+          <button class="login-btn" onclick="doLogin()">تسجيل الدخول</button>
+          <button class="login-btn-secondary" onclick="gotoStep('lstep-accounts')">تغيير الحساب</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SCREEN: ROSTER ════════════ -->
+<div class="screen" id="screen-roster">
+  <div class="app-header">
+    <div class="header-info">
+      <h1>📊 ABA Tracker</h1>
+      <p id="rosterSubtitle">Mr. Mostafa Eid</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" title="استيراد قائمة" onclick="openImportModal()">📥</button>
+      <button class="icon-btn" title="وضع التعديل" id="editModeBtn" onclick="toggleEditMode()">✏️</button>
+      <div class="teacher-badge" onclick="confirmLogout()" title="تسجيل الخروج">
+        <div class="teacher-avatar-sm" id="headerAvatar">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="roster-body">
+    <div class="roster-stats" id="rosterStats"></div>
+    <div class="class-filter" id="classFilter"></div>
+    <div class="roster-search">
+      <span class="si">🔍</span>
+      <input type="text" id="rosterSearch" placeholder="ابحث عن طالب..." oninput="renderRoster()">
+    </div>
+    <div class="students-grid" id="studentsGrid"></div>
+    <div class="roster-empty" id="rosterEmpty" style="display:none">
+      <div class="big-icon">👨‍🎓</div>
+      <p>لا يوجد طلاب بعد</p>
+      <small>اضغط الزر أدناه لإضافة طلاب</small>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openAddModal()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    إضافة طالب
+  </button>
+</div>
+
+<!-- ════════════ MODAL: ADD STUDENT ════════════ -->
+<div class="modal-overlay" id="addModal" onclick="closeModalOutside(event,'addModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">➕ إضافة طالب جديد</div>
+    <input type="hidden" id="editStudentId">
+    <div class="field"><label>اسم الطالب *</label><input type="text" id="m-name" placeholder="اكتب اسم الطالب..."></div>
+    <div class="row2">
+      <div class="field"><label>الصف / Class</label><input type="text" id="m-class" placeholder="D6"></div>
+      <div class="field"><label>العمر / Age</label><input type="number" id="m-age" placeholder="8" min="3" max="25"></div>
+    </div>
+    <div class="field"><label>التشخيص / Diagnosis</label>
+      <select id="m-diagnosis">
+        <option value="">-- اختر --</option>
+        <option>Autism Spectrum Disorder (ASD)</option>
+        <option>Intellectual Disability (ID)</option>
+        <option>ADHD</option>
+        <option>Down Syndrome</option>
+        <option>Language Delay</option>
+        <option>Behavior Disorder</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>الأيقونة</label>
+      <div class="emoji-row" id="emojiPicker">
+        <div class="emoji-opt selected" onclick="selEmoji(this,'👦')">👦</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'👧')">👧</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'🧒')">🧒</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'👶')">👶</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'🧑')">🧑</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'😊')">😊</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'⭐')">⭐</div>
+        <div class="emoji-opt" onclick="selEmoji(this,'🌟')">🌟</div>
+      </div>
+    </div>
+    <div class="field"><label>لون البطاقة</label>
+      <div class="color-row" id="colorPicker">
+        <div class="color-opt selected" style="background:#E1F5EE" onclick="selColor(this,'#E1F5EE')"></div>
+        <div class="color-opt" style="background:#E6F1FB" onclick="selColor(this,'#E6F1FB')"></div>
+        <div class="color-opt" style="background:#FAEEDA" onclick="selColor(this,'#FAEEDA')"></div>
+        <div class="color-opt" style="background:#FCEBEB" onclick="selColor(this,'#FCEBEB')"></div>
+        <div class="color-opt" style="background:#EEEDFE" onclick="selColor(this,'#EEEDFE')"></div>
+        <div class="color-opt" style="background:#dcfce7" onclick="selColor(this,'#dcfce7')"></div>
+        <div class="color-opt" style="background:#fce7f3" onclick="selColor(this,'#fce7f3')"></div>
+        <div class="color-opt" style="background:#F1EFE8" onclick="selColor(this,'#F1EFE8')"></div>
+      </div>
+    </div>
+    <button class="btn-submit" onclick="saveStudent()">💾 حفظ</button>
+    <button class="btn-submit" style="margin-top:8px;background:#888" onclick="document.getElementById('addModal').classList.remove('open')">إلغاء</button>
+  </div>
+</div>
+
+<!-- ════════════ MODAL: IMPORT ════════════ -->
+<div class="modal-overlay" id="importModal" onclick="closeModalOutside(event,'importModal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📥 استيراد قائمة الصف</div>
+    <div class="setting-note">
+      اكتب أسماء الطلاب — كل اسم في سطر منفصل.<br>
+      يمكن تحديد الصف بعد الاسم هكذا: <strong>أحمد محمد | D6</strong>
+    </div>
+    <div class="field"><label>أسماء الطلاب</label>
+      <textarea id="importText" style="min-height:140px" placeholder="أحمد محمد | D6&#10;سارة علي | D6&#10;محمد خالد | D7"></textarea>
+    </div>
+    <div class="row2">
+      <div class="field"><label>الصف الافتراضي</label><input type="text" id="importClass" placeholder="D6" value="D6"></div>
+      <div class="field"><label>التشخيص الافتراضي</label>
+        <select id="importDiagnosis">
+          <option value="">-- اختر --</option>
+          <option>Autism Spectrum Disorder (ASD)</option>
+          <option>Intellectual Disability (ID)</option>
+          <option>ADHD</option>
+          <option>Other</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-submit" onclick="importStudents()">📥 استيراد</button>
+    <button class="btn-submit" style="margin-top:8px;background:#888" onclick="document.getElementById('importModal').classList.remove('open')">إلغاء</button>
+  </div>
+</div>
+
+<!-- ════════════ SCREEN: STUDENT ════════════ -->
+<div class="screen" id="screen-student">
+  <div class="app-header" id="studentHeader">
+    <button class="back-btn" onclick="goRoster()">‹</button>
+    <div class="header-info">
+      <h1 id="headerStudentName">—</h1>
+      <p id="headerStudentMeta">—</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openAddModal(currentStudentId)">✏️</button>
+    </div>
+  </div>
+
+  <!-- PAGE: SESSION INFO -->
+  <div class="page active" id="page-info">
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#E1F5EE">📋</div><div><h2>معلومات الجلسة</h2><small>Session Info</small></div></div>
+      <div class="card-body">
+        <div class="row2">
+          <div class="field"><label>التاريخ</label><input type="date" id="sessionDate" onchange="autoSave()"></div>
+          <div class="field"><label>الحصة</label>
+            <select id="sessionNum" onchange="autoSave()">
+              <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>الهدف السلوكي للجلسة</label><textarea id="targetBehavior" placeholder="الهدف السلوكي..." onchange="autoSave()"></textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#E6F1FB">📊</div><div><h2>تتبع النسب المئوية</h2><small>Percentage Tracking</small></div></div>
+      <div class="card-body">
+        <div class="pct-add-row">
+          <input type="text" id="pctNewLabel" placeholder="اسم المهارة / السلوك المراد قياسه...">
+          <button class="btn-add" onclick="addPctItem()">+ إضافة</button>
+        </div>
+        <div id="pctContainer"></div>
+        <div class="pct-summary" id="pctSummary" style="display:none">
+          <div class="pct-sum-item"><div class="pct-sum-val" id="pctAvg" style="color:var(--teal)">—</div><div class="pct-sum-lbl">المتوسط العام %</div></div>
+          <div class="pct-sum-item"><div class="pct-sum-val" id="pctMax" style="color:var(--blue)">—</div><div class="pct-sum-lbl">أعلى نسبة %</div></div>
+          <div class="pct-sum-item"><div class="pct-sum-val" id="pctMin" style="color:var(--amber)">—</div><div class="pct-sum-lbl">أدنى نسبة %</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: ABC -->
+  <div class="page" id="page-abc">
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#EEEDFE">🧩</div><div><h2>ABC Data Collection</h2><small>تحليل السلوك</small></div></div>
+      <div class="card-body" id="abcContainer"></div>
+      <div style="padding:0 16px 14px"><button class="btn-add" onclick="addABC()">+ إضافة سجل</button></div>
+    </div>
+  </div>
+
+  <!-- PAGE: BEHAVIORS -->
+  <div class="page" id="page-behavior">
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#E1F5EE">✅</div><div><h2>Reinforcement Tracking</h2><small>السلوكيات الإيجابية</small></div></div>
+      <div class="card-body" id="posContainer"></div>
+      <div style="padding:0 16px 14px"><button class="btn-add" onclick="addPositive()">+ إضافة</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#FCEBEB">🚫</div><div><h2>Challenging Behaviors</h2><small>السلوكيات التحدية</small></div></div>
+      <div class="card-body" id="negContainer"></div>
+      <div style="padding:0 16px 14px"><button class="btn-add" onclick="addChallenging()">+ إضافة</button></div>
+    </div>
+  </div>
+
+  <!-- PAGE: GOALS -->
+  <div class="page" id="page-goals">
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#FAEEDA">📚</div><div><h2>مكتبة الأهداف</h2><small>الكتب السبعة</small></div></div>
+      <div class="card-body">
+        <div class="lib-filter-row" id="bookFilters">
+          <button class="lib-book-btn all active" onclick="filterBook('all',this)">📖 الكل</button>
+          <button class="lib-book-btn" onclick="filterBook('1',this)"><span class="book-badge b1">K1</span>Principles</button>
+          <button class="lib-book-btn" onclick="filterBook('2',this)"><span class="book-badge b2">K2</span>Practice</button>
+          <button class="lib-book-btn" onclick="filterBook('3',this)"><span class="book-badge b3">K3</span>Learning</button>
+          <button class="lib-book-btn" onclick="filterBook('4',this)"><span class="book-badge b4">K4</span>Teachers</button>
+          <button class="lib-book-btn" onclick="filterBook('5',this)"><span class="book-badge b5">K5</span>Autism</button>
+          <button class="lib-book-btn" onclick="filterBook('6',this)"><span class="book-badge b6">K6</span>Behav.Mod</button>
+          <button class="lib-book-btn" onclick="filterBook('7',this)"><span class="book-badge b7">K7</span>Research</button>
+        </div>
+        <div class="lib-search"><input type="text" id="libSearch" placeholder="ابحث في الأهداف..." oninput="renderLibrary()"><span class="si">🔍</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:11px;color:var(--text-muted)" id="libCount"></span>
+          <button class="btn-add" style="font-size:11px;padding:4px 10px" onclick="addGoal()">✏️ هدف يدوي</button>
+        </div>
+        <div class="goals-lib-list" id="goalsLibList"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#FAEEDA">🎯</div><div><h2>الأهداف المضافة</h2><small>تقييم الجلسة</small></div></div>
+      <div class="card-body" id="goalsContainer"></div>
+      <div style="padding:0 16px 14px"><button class="btn-add" onclick="addGoal()">+ هدف يدوي</button></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#F1EFE8">📝</div><div><h2>ملاحظات عامة</h2></div></div>
+      <div class="card-body"><textarea id="generalNotes" style="min-height:90px" placeholder="ملاحظاتك هنا..." onchange="autoSave()"></textarea></div>
+    </div>
+  </div>
+
+  <!-- PAGE: INDIVIDUAL PLAN -->
+  <div class="page" id="page-plan">
+    <div class="plan-tabs">
+      <button class="plan-tab active" onclick="switchPlanTab('pt-info',this)">📋 البيانات</button>
+      <button class="plan-tab" onclick="switchPlanTab('pt-goals',this)">🎯 الأهداف</button>
+      <button class="plan-tab" onclick="switchPlanTab('pt-behaviors',this)">🔄 السلوكيات</button>
+      <button class="plan-tab" onclick="switchPlanTab('pt-preview',this);renderPlanPreview()">👁 معاينة</button>
+    </div>
+
+    <!-- Plan Info -->
+    <div class="plan-section active" id="pt-info">
+      <div class="card">
+        <div class="card-header"><div class="icon" style="background:#E1F5EE">📋</div><div><h2>بيانات الخطة الفردية (IEP)</h2></div></div>
+        <div class="card-body">
+          <div class="field"><label>اسم الأخصائي</label><input type="text" id="planSpecialist" value="Mr. Mostafa Eid" onchange="savePlan()"></div>
+          <div class="row2">
+            <div class="field"><label>تاريخ البدء</label><input type="date" id="planStart" onchange="savePlan()"></div>
+            <div class="field"><label>تاريخ الانتهاء</label><input type="date" id="planEnd" onchange="savePlan()"></div>
+          </div>
+          <div class="field"><label>مستوى الأداء الحالي</label><textarea id="planLevel" placeholder="وصف مستوى الطالب الحالي..." onchange="savePlan()"></textarea></div>
+          <div class="field"><label>نقاط القوة</label><textarea id="planStrengths" placeholder="نقاط قوة الطالب..." style="min-height:60px" onchange="savePlan()"></textarea></div>
+          <div class="field"><label>مجالات التحسن</label><textarea id="planAreas" placeholder="ما يحتاج تطوير..." style="min-height:60px" onchange="savePlan()"></textarea></div>
+          <div class="field"><label>المعزز المفضل</label><input type="text" id="planReinforcer" placeholder="مديح لفظي، نجوم، ألعاب..." onchange="savePlan()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan Goals Selection -->
+    <div class="plan-section" id="pt-goals">
+      <div class="card">
+        <div class="card-header"><div class="icon" style="background:#FAEEDA">🎯</div><div><h2>اختيار أهداف الخطة</h2><small>ضع علامة ✓ على الأهداف</small></div></div>
+        <div class="card-body">
+          <div class="lib-filter-row" id="planBookFilters">
+            <button class="lib-book-btn all active" onclick="filterPlanBook('all',this)">📖 الكل</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('1',this)"><span class="book-badge b1">K1</span>Principles</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('2',this)"><span class="book-badge b2">K2</span>Practice</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('3',this)"><span class="book-badge b3">K3</span>Learning</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('4',this)"><span class="book-badge b4">K4</span>Teachers</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('5',this)"><span class="book-badge b5">K5</span>Autism</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('6',this)"><span class="book-badge b6">K6</span>Behav.Mod</button>
+            <button class="lib-book-btn" onclick="filterPlanBook('7',this)"><span class="book-badge b7">K7</span>Research</button>
+          </div>
+          <div class="lib-search"><input type="text" id="planLibSearch" placeholder="ابحث في الأهداف..." oninput="renderPlanLibrary()"><span class="si">🔍</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <span style="font-size:11px;color:var(--text-muted)" id="planLibCount"></span>
+            <span style="font-size:11px;color:var(--teal);font-weight:700" id="planSelCount">0 محدد</span>
+          </div>
+          <div class="goals-lib-list" id="planGoalsList"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="icon" style="background:#E1F5EE">✏️</div><div><h2>هدف مخصص للخطة</h2></div></div>
+        <div class="card-body">
+          <div class="field"><label>نص الهدف المخصص</label><input type="text" id="customPlanGoalTxt" placeholder="اكتب الهدف..."></div>
+          <div class="row2">
+            <div class="field"><label>المجال</label>
+              <select id="customPlanGoalCat">
+                <option>سلوك</option><option>تواصل</option><option>اجتماعي</option><option>أكاديمي</option>
+                <option>رعاية ذاتية</option><option>حسي</option><option>تعلم</option><option>تنظيم</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="btn-add" style="width:100%;margin-bottom:12px" onclick="addCustomPlanGoal()">+ إضافة</button>
+            </div>
+          </div>
+          <div id="customGoalsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Plan Behaviors -->
+    <div class="plan-section" id="pt-behaviors">
+      <div class="card">
+        <div class="card-header"><div class="icon" style="background:#E1F5EE">📈</div><div><h2>سلوكيات لزيادتها</h2><small>Behaviors to Increase</small></div></div>
+        <div class="card-body" id="planIncContainer"></div>
+        <div style="padding:0 16px 14px"><button class="btn-add" onclick="addPlanBehavior('increase')">+ إضافة</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="icon" style="background:#FCEBEB">📉</div><div><h2>سلوكيات لتقليلها</h2><small>Behaviors to Decrease</small></div></div>
+        <div class="card-body" id="planDecContainer"></div>
+        <div style="padding:0 16px 14px"><button class="btn-add" onclick="addPlanBehavior('decrease')">+ إضافة</button></div>
+      </div>
+    </div>
+
+    <!-- Plan Preview -->
+    <div class="plan-section" id="pt-preview">
+      <div class="card">
+        <div class="card-header"><div class="icon" style="background:#E6F1FB">👁</div><div><h2>معاينة الخطة الفردية</h2></div></div>
+        <div class="card-body">
+          <div class="plan-preview" id="planPreviewContent"></div>
+          <button class="btn-submit" style="margin-top:14px" onclick="window.print()">🖨️ طباعة</button>
+          <button class="btn-submit" style="margin-top:8px;background:#444" onclick="copyPlanJSON()">📋 نسخ JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SUBMIT -->
+  <div class="page" id="page-submit">
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#E1F5EE">📊</div><div><h2>ملخص الجلسة</h2></div></div>
+      <div class="card-body">
+        <div class="stat-grid" id="summaryStats"></div>
+        <div id="summaryChips" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="icon" style="background:#FAEEDA">⚙️</div><div><h2>Google Sheets</h2></div></div>
+      <div class="card-body">
+        <div class="setting-note">📌 لربط التطبيق بـ Google Sheets، أنشئ Web App وضع الرابط هنا.<code>https://script.google.com/macros/s/YOUR_ID/exec</code></div>
+        <div class="field"><label>Apps Script URL</label><input type="text" id="sheetUrl" placeholder="https://script.google.com/..." dir="ltr" onchange="autoSave()"></div>
+        <button class="btn-submit" onclick="submitData()">📤 إرسال إلى Google Sheets</button>
+        <button class="btn-submit" style="margin-top:8px;background:#444" onclick="copyJSON()">📋 نسخ JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="goPage('info',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>جلسة</span>
+    </button>
+    <button class="tab-btn" onclick="goPage('abc',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      <span>ABC</span>
+    </button>
+    <button class="tab-btn" onclick="goPage('behavior',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>سلوك</span>
+    </button>
+    <button class="tab-btn" onclick="goPage('goals',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span>أهداف</span>
+    </button>
+    <button class="tab-btn" onclick="goPage('plan',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>خطة IEP</span>
+    </button>
+    <button class="tab-btn" onclick="goPage('submit',this);buildSummary()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      <span>إرسال</span>
+    </button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   STORAGE
+══════════════════════════════════════ */
+const LS_ROSTER = 'aba_roster_v3';
+function saveRoster(r){localStorage.setItem(LS_ROSTER,JSON.stringify(r));}
+function loadRoster(){return JSON.parse(localStorage.getItem(LS_ROSTER)||'[]');}
+function saveSD(id,d){localStorage.setItem('aba_sd_'+id,JSON.stringify(d));}
+function loadSD(id){return JSON.parse(localStorage.getItem('aba_sd_'+id)||'null')||defSD();}
+function defSD(){
+  return {
+    sessionDate:new Date().toISOString().split('T')[0], sessionNum:'1',
+    targetBehavior:'', pctItems:[], generalNotes:'', sheetUrl:'',
+    abc:[], positive:[], challenging:[], goals:[],
+    plan:{specialist:'Mr. Mostafa Eid',startDate:'',endDate:'',level:'',strengths:'',areas:'',reinforcer:'',selectedGoals:[],customGoals:[],behaviorIncrease:[],behaviorDecrease:[]}
+  };
+}
+
+/* ══════════════════════════════════════
+   ROSTER
+══════════════════════════════════════ */
+let editMode=false, currentClass='all', currentStudentId=null;
+let selEmoji_='👦', selColor_='#E1F5EE';
+const CLRS=['#E1F5EE','#E6F1FB','#FAEEDA','#FCEBEB','#EEEDFE','#dcfce7','#fce7f3','#F1EFE8'];
+const EMJS=['👦','👧','🧒','👶','🧑','😊','⭐','🌟'];
+
+function renderRosterStats(){
+  const r=loadRoster();
+  const cls=[...new Set(r.map(s=>s.className).filter(Boolean))];
+  const withPlan=r.filter(s=>{const d=loadSD(s.id);return d.plan.selectedGoals.length>0||d.plan.customGoals.length>0;}).length;
+  document.getElementById('rosterStats').innerHTML=`
+    <div class="r-stat"><div class="rv" style="color:var(--teal)">${r.length}</div><div class="rl">الطلاب</div></div>
+    <div class="r-stat"><div class="rv" style="color:var(--blue)">${cls.length}</div><div class="rl">الصفوف</div></div>
+    <div class="r-stat"><div class="rv" style="color:var(--amber)">${withPlan}</div><div class="rl">لديهم خطة</div></div>
+  `;
+}
+
+function renderClassFilter(){
+  const r=loadRoster();
+  const cls=[...new Set(r.map(s=>s.className).filter(Boolean))].sort();
+  const cf=document.getElementById('classFilter');
+  cf.innerHTML=`<div class="class-chip${currentClass==='all'?' active':''}" onclick="filterClass('all',this)">📋 الكل (${r.length})</div>`;
+  cls.forEach(c=>{
+    const cnt=r.filter(s=>s.className===c).length;
+    cf.innerHTML+=`<div class="class-chip${currentClass===c?' active':''}" onclick="filterClass('${c}',this)">${c} (${cnt})</div>`;
+  });
+}
+
+function filterClass(cls,el){
+  currentClass=cls;
+  document.querySelectorAll('.class-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderRoster();
+}
+
+function renderRoster(){
+  const r=loadRoster();
+  const q=(document.getElementById('rosterSearch').value||'').trim().toLowerCase();
+  let f=r.filter(s=>{
+    const cm=currentClass==='all'||s.className===currentClass;
+    const sm=!q||s.name.toLowerCase().includes(q)||(s.className||'').toLowerCase().includes(q);
+    return cm&&sm;
+  });
+  document.getElementById('rosterSubtitle').textContent='Mr. Mostafa Eid · '+r.length+' طالب';
+  renderClassFilter(); renderRosterStats();
+  const grid=document.getElementById('studentsGrid');
+  const empty=document.getElementById('rosterEmpty');
+  if(!f.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=f.map(s=>{
+    const d=loadSD(s.id);
+    const hasPlan=d.plan.selectedGoals.length>0||d.plan.customGoals.length>0;
+    return `<div class="student-card${editMode?' edit-mode':''}" onclick="openStudent('${s.id}')">
+      <button class="del-btn" onclick="event.stopPropagation();deleteStudent('${s.id}')">✕</button>
+      <div class="s-avatar" style="background:${s.color||'#E1F5EE'}">${s.emoji||'👦'}</div>
+      <div class="s-name">${s.name}</div>
+      <div class="s-class">${s.className||''} ${s.age?'· '+s.age+' سنة':''}</div>
+      <div class="s-meta">
+        ${s.diagnosis?`<span class="s-badge" style="background:var(--blue-light);color:var(--blue)">${s.diagnosis.split(' ')[0]}</span>`:''}
+        ${hasPlan?'<span class="s-badge chip-teal">📋 خطة</span>':''}
+        ${d.goals.length?`<span class="s-badge chip-amber">🎯 ${d.goals.length}</span>`:''}
+        ${d.pctItems&&d.pctItems.length?`<span class="s-badge" style="background:#E6F1FB;color:#185FA5">📊 ${Math.round(d.pctItems.reduce((a,p)=>a+(p.value||0),0)/d.pctItems.length)}%</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleEditMode(){
+  editMode=!editMode;
+  document.getElementById('editModeBtn').textContent=editMode?'✅':'✏️';
+  renderRoster();
+}
+
+function deleteStudent(id){
+  if(!confirm('حذف هذا الطالب وجميع بياناته؟'))return;
+  saveRoster(loadRoster().filter(s=>s.id!==id));
+  localStorage.removeItem('aba_sd_'+id);
+  renderRoster();
+  showToast('🗑 تم الحذف');
+}
+
+/* ══════════════════════════════════════
+   ADD / EDIT MODAL
+══════════════════════════════════════ */
+function openAddModal(editId){
+  selEmoji_='👦'; selColor_='#E1F5EE';
+  document.getElementById('modalTitle').textContent=editId?'✏️ تعديل الطالب':'➕ إضافة طالب جديد';
+  document.getElementById('editStudentId').value=editId||'';
+  ['m-name','m-class','m-age'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m-diagnosis').value='';
+  if(editId){
+    const s=loadRoster().find(s=>s.id===editId);
+    if(s){
+      document.getElementById('m-name').value=s.name;
+      document.getElementById('m-class').value=s.className||'';
+      document.getElementById('m-age').value=s.age||'';
+      document.getElementById('m-diagnosis').value=s.diagnosis||'';
+      selEmoji_=s.emoji||'👦'; selColor_=s.color||'#E1F5EE';
+    }
+  }
+  document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.toggle('selected',e.textContent===selEmoji_));
+  document.querySelectorAll('.color-opt').forEach(c=>c.classList.toggle('selected',c.style.background===selColor_||c.getAttribute('onclick').includes(selColor_)));
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(()=>document.getElementById('m-name').focus(),300);
+}
+
+function selEmoji(el,e){selEmoji_=e;document.querySelectorAll('.emoji-opt').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');}
+function selColor(el,c){selColor_=c;document.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');}
+function closeModalOutside(e,id){if(e.target===document.getElementById(id))document.getElementById(id).classList.remove('open');}
+
+function saveStudent(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){showToast('⚠️ أدخل اسم الطالب');return;}
+  const editId=document.getElementById('editStudentId').value;
+  const r=loadRoster();
+  const obj={
+    name,
+    className:document.getElementById('m-class').value.trim(),
+    age:document.getElementById('m-age').value,
+    diagnosis:document.getElementById('m-diagnosis').value,
+    emoji:selEmoji_, color:selColor_
+  };
+  if(editId){
+    const idx=r.findIndex(s=>s.id===editId);
+    if(idx>-1)r[idx]={...r[idx],...obj};
+    saveRoster(r);
+    if(currentStudentId===editId){
+      document.getElementById('headerStudentName').textContent=(obj.emoji||'')+' '+obj.name;
+      document.getElementById('headerStudentMeta').textContent=[obj.className,obj.diagnosis].filter(Boolean).join(' · ');
+    }
+    showToast('✅ تم التحديث');
+  } else {
+    r.push({id:'stu_'+Date.now(),createdAt:new Date().toISOString(),...obj});
+    saveRoster(r);
+    showToast('✅ تمت إضافة '+name);
+  }
+  document.getElementById('addModal').classList.remove('open');
+  renderRoster();
+}
+
+/* ══════════════════════════════════════
+   IMPORT
+══════════════════════════════════════ */
+function openImportModal(){document.getElementById('importModal').classList.add('open');}
+function importStudents(){
+  const txt=document.getElementById('importText').value.trim();
+  if(!txt){showToast('⚠️ أدخل الأسماء');return;}
+  const defCls=document.getElementById('importClass').value.trim()||'D6';
+  const defDiag=document.getElementById('importDiagnosis').value;
+  const r=loadRoster();
+  let added=0;
+  txt.split('\n').map(l=>l.trim()).filter(Boolean).forEach((line,i)=>{
+    const parts=line.split('|');
+    const name=parts[0].trim();
+    const cls=(parts[1]||defCls).trim();
+    if(!name)return;
+    if(r.find(s=>s.name===name&&s.className===cls))return;
+    r.push({id:'stu_'+Date.now()+'_'+i,name,className:cls,diagnosis:defDiag,emoji:EMJS[i%EMJS.length],color:CLRS[i%CLRS.length],createdAt:new Date().toISOString()});
+    added++;
+  });
+  saveRoster(r);
+  document.getElementById('importModal').classList.remove('open');
+  document.getElementById('importText').value='';
+  renderRoster();
+  showToast(`✅ تمت إضافة ${added} طالب`);
+}
+
+/* ══════════════════════════════════════
+   OPEN STUDENT
+══════════════════════════════════════ */
+function openStudent(id){
+  currentStudentId=id;
+  const s=loadRoster().find(s=>s.id===id);
+  if(!s)return;
+  document.getElementById('headerStudentName').textContent=(s.emoji||'')+' '+s.name;
+  document.getElementById('headerStudentMeta').textContent=[s.className,s.diagnosis].filter(Boolean).join(' · ');
+  loadStudentUI(id);
+  document.getElementById('screen-roster').classList.remove('active');
+  document.getElementById('screen-student').classList.add('active');
+  goPage('info',document.querySelector('.tab-btn'));
+}
+
+function goRoster(){
+  autoSave();
+  document.getElementById('screen-student').classList.remove('active');
+  document.getElementById('screen-roster').classList.add('active');
+  renderRoster();
+}
+
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+/* ══════════════════════════════════════
+   LOAD STUDENT INTO UI
+══════════════════════════════════════ */
+function loadStudentUI(id){
+  const d=loadSD(id);
+  // Clear
+  ['abcContainer','posContainer','negContainer','goalsContainer','planIncContainer','planDecContainer'].forEach(cid=>document.getElementById(cid).innerHTML='');
+  addedGoals.clear(); planSelGoals.clear(); planCustomGoalsList=[];
+  abcN=0; posN=0; negN=0; goalN=0; planIncN=0; planDecN=0;
+  // Session
+  document.getElementById('sessionDate').value=d.sessionDate||new Date().toISOString().split('T')[0];
+  document.getElementById('sessionNum').value=d.sessionNum||'1';
+  document.getElementById('targetBehavior').value=d.targetBehavior||'';
+  document.getElementById('generalNotes').value=d.generalNotes||'';
+  document.getElementById('sheetUrl').value=d.sheetUrl||'';
+  // Percentage items
+  pctItems=(d.pctItems||[]);
+  if(!pctItems.length){
+    pctItems=[
+      {id:'pct_def_1',label:'نسبة الاستجابة الصحيحة',value:0,colorIdx:0},
+      {id:'pct_def_2',label:'نسبة إتمام المهمة',value:0,colorIdx:1},
+      {id:'pct_def_3',label:'نسبة الالتزام بالجلسة',value:0,colorIdx:2},
+    ];
+  }
+  renderPctItems();
+  // ABC
+  (d.abc.length?d.abc:[null,null]).forEach(r=>addABC(r));
+  // Positive
+  (d.positive.length?d.positive:[null]).forEach(r=>addPositive(r));
+  // Challenging
+  (d.challenging.length?d.challenging:[null]).forEach(r=>addChallenging(r));
+  // Goals
+  (d.goals.length?d.goals:[null]).forEach(r=>{
+    if(r?.libId)addGoalFromLib(r.libId,true,r);
+    else addGoal(r);
+  });
+  // Plan
+  const p=d.plan||{};
+  document.getElementById('planSpecialist').value=p.specialist||'Mr. Mostafa Eid';
+  document.getElementById('planStart').value=p.startDate||'';
+  document.getElementById('planEnd').value=p.endDate||'';
+  document.getElementById('planLevel').value=p.level||'';
+  document.getElementById('planStrengths').value=p.strengths||'';
+  document.getElementById('planAreas').value=p.areas||'';
+  document.getElementById('planReinforcer').value=p.reinforcer||'';
+  (p.selectedGoals||[]).forEach(gid=>planSelGoals.add(gid));
+  planCustomGoalsList=[...(p.customGoals||[])];
+  renderCustomGoalsList();
+  (p.behaviorIncrease||[]).forEach(b=>addPlanBehavior('increase',b));
+  (p.behaviorDecrease||[]).forEach(b=>addPlanBehavior('decrease',b));
+  renderLibrary(); renderPlanLibrary();
+}
+
+function autoSave(){
+  if(!currentStudentId)return;
+  const d=collectData();
+  const plan=collectPlan();
+  saveSD(currentStudentId,{...d,plan});
+}
+
+/* ══════════════════════════════════════
+   PERCENTAGE TRACKER
+══════════════════════════════════════ */
+let pctItems=[];
+const PCT_COLORS=[
+  {bg:'#0F6E56',light:'#E1F5EE',text:'#0F6E56'},
+  {bg:'#185FA5',light:'#E6F1FB',text:'#185FA5'},
+  {bg:'#BA7517',light:'#FAEEDA',text:'#BA7517'},
+  {bg:'#A32D2D',light:'#FCEBEB',text:'#A32D2D'},
+  {bg:'#534AB7',light:'#EEEDFE',text:'#534AB7'},
+  {bg:'#3B6D11',light:'#EAF3DE',text:'#3B6D11'},
+];
+const PCT_PRESETS=[0,25,50,75,80,90,100];
+
+function addPctItem(data){
+  const label=data?.label||document.getElementById('pctNewLabel')?.value?.trim();
+  if(!label&&!data){showToast('⚠️ اكتب اسم المهارة أولاً');return;}
+  const id='pct_'+Date.now()+'_'+pctItems.length;
+  const val=data?.value??0;
+  const colorIdx=pctItems.length%PCT_COLORS.length;
+  const col=PCT_COLORS[colorIdx];
+  pctItems.push({id,label,value:val,colorIdx});
+  if(document.getElementById('pctNewLabel'))document.getElementById('pctNewLabel').value='';
+  renderPctItems();
+  autoSave();
+}
+
+function setPct(id,val){
+  const item=pctItems.find(p=>p.id===id);
+  if(!item)return;
+  item.value=Math.max(0,Math.min(100,val));
+  renderPctItems();
+  autoSave();
+}
+
+function removePct(id){
+  pctItems=pctItems.filter(p=>p.id!==id);
+  renderPctItems();
+  autoSave();
+}
+
+function renderPctItems(){
+  const container=document.getElementById('pctContainer');
+  const summary=document.getElementById('pctSummary');
+  if(!container)return;
+  if(!pctItems.length){container.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">أضف مهارة أو سلوكًا لتتبع نسبته</div>';if(summary)summary.style.display='none';return;}
+  container.innerHTML=pctItems.map(item=>{
+    const col=PCT_COLORS[item.colorIdx%PCT_COLORS.length];
+    const v=item.value||0;
+    const barColor=v>=80?'#0F6E56':v>=50?'#185FA5':v>=25?'#BA7517':'#A32D2D';
+    return `<div class="pct-item">
+      <div class="pct-item-header">
+        <span class="pct-label">${item.label}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="pct-value-badge" style="background:${col.light};color:${col.text}" id="badge-${item.id}">${v}%</span>
+          <button onclick="removePct('${item.id}')" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:0 2px">×</button>
+        </div>
+      </div>
+      <div class="pct-bar-wrap" onclick="handleBarClick(event,'${item.id}',this)">
+        <div class="pct-bar-fill" style="width:${v}%;background:${barColor}" id="bar-${item.id}"></div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${PCT_PRESETS.map(p=>`<button class="pct-preset${v===p?' sel':''}" style="${v===p?'background:'+barColor+';':''}color:${v===p?'#fff':''}" onclick="setPct('${item.id}',${p})">${p}%</button>`).join('')}
+        <input type="number" min="0" max="100" value="${v}" style="width:58px;padding:3px 6px;font-size:11px;border:1px solid var(--border);border-radius:6px;text-align:center" onchange="setPct('${item.id}',+this.value)" oninput="if(this.value>100)this.value=100;if(this.value<0)this.value=0">
+      </div>
+    </div>`;
+  }).join('');
+  // Summary
+  if(summary&&pctItems.length>0){
+    const vals=pctItems.map(p=>p.value||0);
+    const avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+    document.getElementById('pctAvg').textContent=avg+'%';
+    document.getElementById('pctMax').textContent=Math.max(...vals)+'%';
+    document.getElementById('pctMin').textContent=Math.min(...vals)+'%';
+    summary.style.display='grid';
+  }
+}
+
+function handleBarClick(e,id,el){
+  const rect=el.getBoundingClientRect();
+  const pct=Math.round(((e.clientX-rect.left)/rect.width)*100);
+  setPct(id,Math.max(0,Math.min(100,pct)));
+}
+
+/* ══════════════════════════════════════
+   ABC / BEHAVIORS
+══════════════════════════════════════ */
+let abcN=0,posN=0,negN=0;
+function addABC(data){
+  abcN++;
+  const d=document.createElement('div');d.className='abc-row';
+  d.innerHTML=`<div class="abc-row-num">سجل #${abcN}</div>
+    <div class="row2">
+      <div class="field"><label>⏰ الوقت</label><input type="text" placeholder="09:30" value="${data?.time||''}" onchange="autoSave()"></div>
+      <div class="field"><label>A · الموقف</label><input type="text" placeholder="ما قبل السلوك" value="${data?.antecedent||''}" onchange="autoSave()"></div>
+    </div>
+    <div class="field"><label>B · السلوك</label><input type="text" placeholder="وصف السلوك" value="${data?.behavior||''}" onchange="autoSave()"></div>
+    <div class="field"><label>C · النتيجة</label><input type="text" placeholder="ما بعد السلوك" value="${data?.consequence||''}" onchange="autoSave()"></div>
+    <div class="field"><label>📝 ملاحظات</label><input type="text" placeholder="ملاحظة..." value="${data?.notes||''}" onchange="autoSave()"></div>
+    <button onclick="this.parentElement.remove();autoSave()" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;margin-top:4px">🗑 حذف</button>`;
+  document.getElementById('abcContainer').appendChild(d);
+}
+function addPositive(data){
+  posN++;
+  const d=document.createElement('div');d.className='abc-row';
+  d.innerHTML=`<div class="abc-row-num" style="color:var(--teal)">إيجابي #${posN}</div>
+    <div class="field"><label>✅ السلوك</label><input type="text" placeholder="السلوك الإيجابي" value="${data?.behavior||''}" onchange="autoSave()"></div>
+    <div class="row2">
+      <div class="field"><label>🎁 التعزيز</label>
+        <select onchange="autoSave()">
+          ${['تعزيز لفظي','تعزيز مادي','نجمة','وقت فراغ','نشاط محبب'].map(o=>`<option${data?.reinforcement===o?' selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>🔢 المرات</label><input type="number" min="0" value="${data?.frequency||1}" onchange="autoSave()"></div>
+    </div>
+    <button onclick="this.parentElement.remove();autoSave()" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer">🗑 حذف</button>`;
+  document.getElementById('posContainer').appendChild(d);
+}
+function addChallenging(data){
+  negN++;
+  const id='neg-'+negN;
+  const d=document.createElement('div');d.className='abc-row';
+  d.innerHTML=`<div class="abc-row-num" style="color:var(--red)">تحدي #${negN}</div>
+    <div class="field"><label>⚠️ السلوك</label><input type="text" placeholder="وصف السلوك" value="${data?.behavior||''}" onchange="autoSave()"></div>
+    <div class="row2">
+      <div class="field"><label>🔢 المرات</label><input type="number" min="0" value="${data?.frequency||1}" onchange="autoSave()"></div>
+      <div class="field"><label>⏳ المدة</label><input type="text" placeholder="2 دقيقة" value="${data?.duration||''}" onchange="autoSave()"></div>
+    </div>
+    <div class="field"><label>📊 الشدة (1–5)</label>
+      <div class="intensity-group" data-id="${id}">
+        ${[1,2,3,4,5].map(n=>`<button class="int-btn${data?.intensity==n?' active':''}" onclick="selInt(this,'${id}')">${n}</button>`).join('')}
+      </div>
+    </div>
+    <button onclick="this.parentElement.remove();autoSave()" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;margin-top:6px">🗑 حذف</button>`;
+  document.getElementById('negContainer').appendChild(d);
+}
+function selInt(btn,id){
+  document.querySelector(`[data-id="${id}"]`).querySelectorAll('.int-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); autoSave();
+}
+
+/* ══════════════════════════════════════
+   GOALS LIBRARY
+══════════════════════════════════════ */
+const BOOKS={
+  '1':{title:'Applied Behavior Analysis: Principles & Practices',badge:'b1',short:'K1'},
+  '2':{title:'Applied Behavior Analysis in Practice',badge:'b2',short:'K2'},
+  '3':{title:'Learning and Behavior: A Contemporary Synthesis',badge:'b3',short:'K3'},
+  '4':{title:'Applied Behavior Analysis for Teachers',badge:'b4',short:'K4'},
+  '5':{title:'A Practical Guide to Autism',badge:'b5',short:'K5'},
+  '6':{title:'Behavior Modification: What It Is and How to Do It',badge:'b6',short:'K6'},
+  '7':{title:'Single-Case Research Methods in Behavioral Sciences',badge:'b7',short:'K7'},
+};
+const GL=[
+  {id:'g1_1',book:'1',text:'تقليل السلوك النمطي المتكرر (Stereotypy) باستخدام إجراءات ABA المنظمة',cat:'سلوك'},
+  {id:'g1_2',book:'1',text:'زيادة التواصل اللفظي التلقائي مع الأقران والمعلمين',cat:'تواصل'},
+  {id:'g1_3',book:'1',text:'تطوير مهارات الانتباه المشترك (Joint Attention) في بيئة الفصل',cat:'اجتماعي'},
+  {id:'g1_4',book:'1',text:'تحسين الاستجابة لتعليمات المعلم في أقل من 5 ثوانٍ',cat:'أكاديمي'},
+  {id:'g1_5',book:'1',text:'تطبيق جداول التعزيز المتقطع لتثبيت السلوك الإيجابي',cat:'تعزيز'},
+  {id:'g1_6',book:'1',text:'تقليل السلوك العدواني تجاه الآخرين بنسبة 50% خلال 4 أسابيع',cat:'سلوك'},
+  {id:'g1_7',book:'1',text:'بناء خط أساس (Baseline) دقيق للسلوك المستهدف قبل التدخل',cat:'قياس'},
+  {id:'g1_8',book:'1',text:'تعميم المهارات المكتسبة من بيئة التدريب إلى البيئات الطبيعية',cat:'تعميم'},
+  {id:'g2_1',book:'2',text:'تدريب الطالب على مهارات الحياة اليومية: ارتداء الملابس باستقلالية',cat:'رعاية ذاتية'},
+  {id:'g2_2',book:'2',text:'تطوير مهارات اللعب التبادلي مع زميل واحد لمدة 5 دقائق',cat:'اجتماعي'},
+  {id:'g2_3',book:'2',text:'تحسين مهارات التواصل الاجتماعي: المبادرة بالتحية وبدء الحديث',cat:'تواصل'},
+  {id:'g2_4',book:'2',text:'تقليل نوبات البكاء غير المبررة باستخدام بروتوكول ABA',cat:'سلوك'},
+  {id:'g2_5',book:'2',text:'تطوير مهارات الرعاية الذاتية: غسل اليدين في 5 خطوات مستقلة',cat:'رعاية ذاتية'},
+  {id:'g2_6',book:'2',text:'تنفيذ برنامج تدريب مهارات الفريق مع ثلاثة أقران أو أكثر',cat:'اجتماعي'},
+  {id:'g2_7',book:'2',text:'استخدام نظام الاتصال بالصور (PECS) للتعبير عن الاحتياجات الأساسية',cat:'تواصل'},
+  {id:'g2_8',book:'2',text:'تطبيق إجراءات التدريب على المحاولات المتعددة (DTT) للمهارات الأكاديمية',cat:'أكاديمي'},
+  {id:'g3_1',book:'3',text:'تطبيق تقنية التشكيل التدريجي (Shaping) لتطوير مهارة جديدة',cat:'تعلم'},
+  {id:'g3_2',book:'3',text:'استخدام تسلسل المهام (Chaining) لتعليم مهارة متعددة الخطوات',cat:'تعلم'},
+  {id:'g3_3',book:'3',text:'تطوير القدرة على التمييز بين المثيرات الصحيحة وغير الصحيحة',cat:'إدراك'},
+  {id:'g3_4',book:'3',text:'تعميم المهارة المكتسبة في الفصل إلى 3 بيئات مختلفة',cat:'تعميم'},
+  {id:'g3_5',book:'3',text:'الحفاظ على المهارة المكتسبة بعد انتهاء التدريب لمدة شهر كامل',cat:'تثبيت'},
+  {id:'g3_6',book:'3',text:'تقليل الاستجابة المشروطة للمثيرات المسببة للقلق تدريجيًا',cat:'سلوك'},
+  {id:'g3_7',book:'3',text:'بناء ارتباطات إيجابية بين البيئة المدرسية وأنشطة محببة',cat:'تعزيز'},
+  {id:'g3_8',book:'3',text:'تدريب الطالب على التعميم الاستجابي عبر محفزات متنوعة',cat:'تعميم'},
+  {id:'g4_1',book:'4',text:'إكمال المهام الأكاديمية باستقلالية تامة دون توجيه المعلم',cat:'أكاديمي'},
+  {id:'g4_2',book:'4',text:'الجلوس في مقعده والانتباه لمدة 15 دقيقة متواصلة',cat:'سلوك'},
+  {id:'g4_3',book:'4',text:'اتباع تعليمات المجموعة الصفية في 80% من المحاولات',cat:'أكاديمي'},
+  {id:'g4_4',book:'4',text:'التفاعل الإيجابي مع ثلاثة زملاء أو أكثر خلال الحصة',cat:'اجتماعي'},
+  {id:'g4_5',book:'4',text:'تطوير مهارات القراءة: التعرف على 20 كلمة بصرية جديدة',cat:'أكاديمي'},
+  {id:'g4_6',book:'4',text:'تطبيق نظام التلميحات (Prompting Hierarchy) مع الإخفاء التدريجي',cat:'تعلم'},
+  {id:'g4_7',book:'4',text:'استخدام جداول المهام المرئية (Visual Schedules) لتنظيم الروتين',cat:'تنظيم'},
+  {id:'g4_8',book:'4',text:'الاستجابة للتعليمات ذات الخطوتين بدقة 75% فأكثر',cat:'أكاديمي'},
+  {id:'g5_1',book:'5',text:'تطوير مهارات التواصل اللفظي: طلب الحاجة بجملة من كلمتين',cat:'تواصل'},
+  {id:'g5_2',book:'5',text:'تحسين التفاعل الاجتماعي: المحافظة على محادثة لمدة 3 دورات',cat:'اجتماعي'},
+  {id:'g5_3',book:'5',text:'تقليل الحساسية الحسية تجاه الأصوات العالية بالتحصين التدريجي',cat:'حسي'},
+  {id:'g5_4',book:'5',text:'بناء روتين يومي منتظم ومرئي يقلل من القلق والانزعاج',cat:'تنظيم'},
+  {id:'g5_5',book:'5',text:'تطوير مهارات اللعب التخيلي مع استخدام الألعاب بشكل وظيفي',cat:'اجتماعي'},
+  {id:'g5_6',book:'5',text:'تدريب الأسرة على تطبيق استراتيجيات ABA في المنزل',cat:'أسري'},
+  {id:'g5_7',book:'5',text:'تقليل النوبات الانفعالية من خلال تعليم مهارات التنظيم الذاتي',cat:'سلوك'},
+  {id:'g5_8',book:'5',text:'تطوير مهارة الإشارة للتعبير عن الاحتياجات الأساسية',cat:'تواصل'},
+  {id:'g6_1',book:'6',text:'تطبيق إجراء الإطفاء (Extinction) لتقليل سلوك طلب الانتباه',cat:'سلوك'},
+  {id:'g6_2',book:'6',text:'استخدام التعزيز الإيجابي المتقطع لتثبيت السلوك المرغوب',cat:'تعزيز'},
+  {id:'g6_3',book:'6',text:'تصميم برنامج تعديل سلوك شامل وموثق للسلوك المستهدف',cat:'تخطيط'},
+  {id:'g6_4',book:'6',text:'تطبيق التصحيح الزائد (Overcorrection) لتقليل السلوك التدميري',cat:'سلوك'},
+  {id:'g6_5',book:'6',text:'استخدام اقتصاد الرمز (Token Economy) لتحفيز الأداء الأكاديمي',cat:'تعزيز'},
+  {id:'g6_6',book:'6',text:'تدريب الطالب على التحكم الذاتي (Self-Management) في سلوكياته',cat:'تنظيم'},
+  {id:'g6_7',book:'6',text:'تطبيق إجراء التوقف المؤقت (Time-Out) وفق ضوابط ABA الأخلاقية',cat:'سلوك'},
+  {id:'g6_8',book:'6',text:'تعليم سلوكيات بديلة مقبولة لتحل محل السلوكيات التحدية',cat:'سلوك'},
+  {id:'g7_1',book:'7',text:'قياس خط الأساس (Baseline) للسلوك المستهدف بدقة لمدة أسبوع',cat:'قياس'},
+  {id:'g7_2',book:'7',text:'تتبع معدل تكرار السلوك يوميًا وتسجيله على رسم بياني',cat:'قياس'},
+  {id:'g7_3',book:'7',text:'تحليل بيانات السلسلة الزمنية لتقييم فعالية التدخل',cat:'تحليل'},
+  {id:'g7_4',book:'7',text:'حساب موثوقية البيانات بين المراقبين (IOA) بنسبة 80% فأكثر',cat:'قياس'},
+  {id:'g7_5',book:'7',text:'تقييم تأثير التدخل السلوكي بمقارنة مراحل A-B-A-B',cat:'تحليل'},
+  {id:'g7_6',book:'7',text:'توثيق البيانات السلوكية باستخدام تصميم الخطوط المتعددة (Multiple Baseline)',cat:'قياس'},
+  {id:'g7_7',book:'7',text:'رصد مدة السلوك (Duration Recording) وتسجيلها بدقة',cat:'قياس'},
+  {id:'g7_8',book:'7',text:'تطبيق أساليب التسجيل التدخلي (Interval Recording) بموثوقية عالية',cat:'قياس'},
+];
+
+let activeBook='all', addedGoals=new Set(), goalN=0;
+function filterBook(book,btn){
+  activeBook=book;
+  document.querySelectorAll('#bookFilters .lib-book-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('libSearch').value='';
+  renderLibrary();
+}
+function renderLibrary(){
+  const q=(document.getElementById('libSearch').value||'').trim().toLowerCase();
+  const f=GL.filter(g=>(activeBook==='all'||g.book===activeBook)&&(!q||g.text.toLowerCase().includes(q)||g.cat.includes(q)));
+  document.getElementById('libCount').textContent=f.length+' هدف';
+  document.getElementById('goalsLibList').innerHTML=f.length
+    ? f.map(g=>{const b=BOOKS[g.book];const ad=addedGoals.has(g.id);return `<div class="goal-lib-item${ad?' added':''}" onclick="addGoalFromLib('${g.id}')" id="li-${g.id}">
+        <div style="flex:1"><div class="goal-text">${g.text}</div><div class="goal-book"><span class="book-badge ${b.badge}">${b.short}</span> ${b.title} · <em>${g.cat}</em></div></div>
+        <div class="add-icon">${ad?'✓':'+'}</div></div>`;}).join('')
+    : '<div class="lib-empty">لا توجد نتائج 🔍</div>';
+}
+function addGoalFromLib(id,fromLoad,data){
+  const g=GL.find(x=>x.id===id);
+  if(!g||(addedGoals.has(id)&&!fromLoad))return;
+  addedGoals.add(id);
+  const li=document.getElementById('li-'+id);
+  if(li){li.classList.add('added');li.querySelector('.add-icon').textContent='✓';}
+  goalN++;
+  const b=BOOKS[g.book];
+  const d=document.createElement('div');d.className='abc-row';d.dataset.libId=id;
+  d.innerHTML=`<div class="abc-row-num" style="color:var(--amber)">هدف #${goalN} <span class="book-badge ${b.badge}">${b.short}</span> <span style="font-weight:400;color:var(--text-muted);font-size:10px">${g.cat}</span></div>
+    <div class="field"><label>🎯 الهدف</label><input type="text" value="${data?.text||g.text}" onchange="autoSave()"></div>
+    <div class="row2">
+      <div class="field"><label>✔️ تحقق</label><select onchange="autoSave()"><option value="">--</option>${['نعم ✅','جزئي 🔶','لا ❌'].map(o=>`<option${data?.achieved===o?' selected':''}>${o}</option>`).join('')}</select></div>
+      <div class="field"><label>📈 %</label><input type="number" min="0" max="100" value="${data?.successPct||''}" onchange="autoSave()"></div>
+    </div>
+    <button onclick="rmGoal(this,'${id}')" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer">🗑 حذف</button>`;
+  document.getElementById('goalsContainer').appendChild(d);
+  if(!fromLoad){showToast('✅ تمت الإضافة من '+b.short);autoSave();}
+}
+function addGoal(data){
+  goalN++;
+  const d=document.createElement('div');d.className='abc-row';
+  d.innerHTML=`<div class="abc-row-num" style="color:var(--amber)">هدف #${goalN} <span style="font-weight:400;color:var(--text-muted);font-size:10px">يدوي</span></div>
+    <div class="field"><label>🎯 الهدف</label><input type="text" placeholder="اكتب الهدف" value="${data?.text||''}" onchange="autoSave()"></div>
+    <div class="row2">
+      <div class="field"><label>✔️ تحقق</label><select onchange="autoSave()"><option value="">--</option>${['نعم ✅','جزئي 🔶','لا ❌'].map(o=>`<option${data?.achieved===o?' selected':''}>${o}</option>`).join('')}</select></div>
+      <div class="field"><label>📈 %</label><input type="number" min="0" max="100" value="${data?.successPct||''}" onchange="autoSave()"></div>
+    </div>
+    <button onclick="rmGoal(this,null)" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer">🗑 حذف</button>`;
+  document.getElementById('goalsContainer').appendChild(d);
+}
+function rmGoal(btn,libId){
+  btn.parentElement.remove();
+  if(libId){addedGoals.delete(libId);renderLibrary();}
+  autoSave();
+}
+
+/* ══════════════════════════════════════
+   INDIVIDUAL PLAN
+══════════════════════════════════════ */
+let planActiveBook='all', planSelGoals=new Set(), planCustomGoalsList=[];
+let planIncN=0, planDecN=0;
+
+function switchPlanTab(id,btn){
+  document.querySelectorAll('.plan-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.plan-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function filterPlanBook(book,btn){
+  planActiveBook=book;
+  document.querySelectorAll('#planBookFilters .lib-book-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('planLibSearch').value='';
+  renderPlanLibrary();
+}
+function renderPlanLibrary(){
+  const q=(document.getElementById('planLibSearch')?.value||'').trim().toLowerCase();
+  const f=GL.filter(g=>(planActiveBook==='all'||g.book===planActiveBook)&&(!q||g.text.toLowerCase().includes(q)||g.cat.includes(q)));
+  document.getElementById('planLibCount').textContent=f.length+' هدف';
+  document.getElementById('planSelCount').textContent=(planSelGoals.size+planCustomGoalsList.length)+' محدد';
+  document.getElementById('planGoalsList').innerHTML=f.map(g=>{
+    const b=BOOKS[g.book]; const ck=planSelGoals.has(g.id);
+    return `<div class="goal-check-item${ck?' checked':''}" onclick="togPlanGoal('${g.id}',this)" id="pli-${g.id}">
+      <div class="goal-check-box">${ck?'✓':''}</div>
+      <div style="flex:1"><div class="gc-text">${g.text}</div><div class="gc-meta"><span class="book-badge ${b.badge}">${b.short}</span> ${b.title} · ${g.cat}</div></div>
+    </div>`;
+  }).join('');
+}
+function togPlanGoal(id,el){
+  if(planSelGoals.has(id)){planSelGoals.delete(id);el.classList.remove('checked');el.querySelector('.goal-check-box').textContent='';}
+  else{planSelGoals.add(id);el.classList.add('checked');el.querySelector('.goal-check-box').textContent='✓';}
+  document.getElementById('planSelCount').textContent=(planSelGoals.size+planCustomGoalsList.length)+' محدد';
+  savePlan();
+}
+function addCustomPlanGoal(){
+  const txt=document.getElementById('customPlanGoalTxt').value.trim();
+  const cat=document.getElementById('customPlanGoalCat').value;
+  if(!txt){showToast('⚠️ اكتب نص الهدف');return;}
+  planCustomGoalsList.push({text:txt,cat,id:'c_'+Date.now()});
+  document.getElementById('customPlanGoalTxt').value='';
+  renderCustomGoalsList();
+  document.getElementById('planSelCount').textContent=(planSelGoals.size+planCustomGoalsList.length)+' محدد';
+  savePlan(); showToast('✅ تمت الإضافة للخطة');
+}
+function renderCustomGoalsList(){
+  const el=document.getElementById('customGoalsList');
+  if(!el)return;
+  el.innerHTML=planCustomGoalsList.map((g,i)=>`
+    <div class="abc-row" style="margin-bottom:6px;padding:8px 10px">
+      <span style="font-size:12px">${g.text}</span>
+      <span class="chip chip-amber" style="font-size:10px;margin-right:6px">${g.cat}</span>
+      <button onclick="rmCustomGoal(${i})" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer;float:left">✕</button>
+    </div>`).join('');
+}
+function rmCustomGoal(i){
+  planCustomGoalsList.splice(i,1);
+  renderCustomGoalsList();
+  document.getElementById('planSelCount').textContent=(planSelGoals.size+planCustomGoalsList.length)+' محدد';
+  savePlan();
+}
+function addPlanBehavior(type,data){
+  const cnt=type==='increase'?++planIncN:++planDecN;
+  const d=document.createElement('div');d.className='behavior-target-item';d.dataset.btype=type;
+  const STRATEGIES=['تعزيز إيجابي','إطفاء Extinction','تشكيل Shaping','تسلسل Chaining','DTT محاولات متعددة','PECS نظام الصور','اقتصاد الرمز Token Economy','تلميحات Prompting','توقف مؤقت Time-Out','جدول مرئي Visual Schedule'];
+  d.innerHTML=`<span class="bt-type-badge ${type==='increase'?'bt-increase':'bt-decrease'}">${type==='increase'?'📈 زيادة':'📉 تقليل'} #${cnt}</span>
+    <div class="field"><label>وصف السلوك</label><input type="text" placeholder="${type==='increase'?'السلوك المراد زيادته':'السلوك المراد تقليله'}" value="${data?.behavior||''}" onchange="savePlan()"></div>
+    <div class="row2">
+      <div class="field"><label>خط الأساس %</label><input type="number" min="0" max="100" placeholder="0" value="${data?.baseline||''}" onchange="savePlan()"></div>
+      <div class="field"><label>الهدف المستهدف %</label><input type="number" min="0" max="100" placeholder="80" value="${data?.target||''}" onchange="savePlan()"></div>
+    </div>
+    <div class="field"><label>الاستراتيجية</label>
+      <select onchange="savePlan()"><option value="">-- اختر --</option>${STRATEGIES.map(s=>`<option${data?.strategy===s?' selected':''}>${s}</option>`).join('')}</select>
+    </div>
+    <button onclick="this.parentElement.remove();savePlan()" style="font-size:11px;color:var(--red);background:none;border:none;cursor:pointer">🗑 حذف</button>`;
+  document.getElementById(type==='increase'?'planIncContainer':'planDecContainer').appendChild(d);
+}
+function collectPlan(){
+  const inc=[];
+  document.querySelectorAll('#planIncContainer .behavior-target-item').forEach(row=>{
+    const i=row.querySelectorAll('input,select');
+    inc.push({behavior:i[0]?.value,baseline:i[1]?.value,target:i[2]?.value,strategy:i[3]?.value});
+  });
+  const dec=[];
+  document.querySelectorAll('#planDecContainer .behavior-target-item').forEach(row=>{
+    const i=row.querySelectorAll('input,select');
+    dec.push({behavior:i[0]?.value,baseline:i[1]?.value,target:i[2]?.value,strategy:i[3]?.value});
+  });
+  return {
+    specialist:document.getElementById('planSpecialist').value,
+    startDate:document.getElementById('planStart').value,
+    endDate:document.getElementById('planEnd').value,
+    level:document.getElementById('planLevel').value,
+    strengths:document.getElementById('planStrengths').value,
+    areas:document.getElementById('planAreas').value,
+    reinforcer:document.getElementById('planReinforcer').value,
+    selectedGoals:[...planSelGoals],
+    customGoals:planCustomGoalsList,
+    behaviorIncrease:inc, behaviorDecrease:dec
+  };
+}
+function savePlan(){if(!currentStudentId)return;const d=loadSD(currentStudentId);d.plan=collectPlan();saveSD(currentStudentId,d);}
+function renderPlanPreview(){
+  const p=collectPlan();
+  const s=loadRoster().find(s=>s.id===currentStudentId);
+  if(!s){document.getElementById('planPreviewContent').innerHTML='<p style="text-align:center;color:var(--text-muted)">لا يوجد طالب محدد</p>';return;}
+  const selG=[...planSelGoals].map(id=>GL.find(g=>g.id===id)).filter(Boolean);
+  const allG=[...selG.map(g=>({...g,src:BOOKS[g.book].short})),...planCustomGoalsList.map(g=>({...g,src:'مخصص'}))];
+  const inc=p.behaviorIncrease.filter(b=>b.behavior);
+  const dec=p.behaviorDecrease.filter(b=>b.behavior);
+  document.getElementById('planPreviewContent').innerHTML=`
+    <h3>📋 الخطة الفردية التعليمية (IEP)<br><small style="font-size:12px;font-weight:400;color:var(--text-muted)">${s.emoji||''} ${s.name} · ${s.className||''}</small></h3>
+    <div class="meta-row">
+      <div class="meta-item"><div class="mi-label">الطالب</div><div class="mi-value">${s.name}</div></div>
+      <div class="meta-item"><div class="mi-label">الصف</div><div class="mi-value">${s.className||'—'}</div></div>
+      <div class="meta-item"><div class="mi-label">الأخصائي</div><div class="mi-value">${p.specialist||'—'}</div></div>
+      <div class="meta-item"><div class="mi-label">التشخيص</div><div class="mi-value">${s.diagnosis||'—'}</div></div>
+      <div class="meta-item"><div class="mi-label">بداية الخطة</div><div class="mi-value">${p.startDate||'—'}</div></div>
+      <div class="meta-item"><div class="mi-label">نهاية الخطة</div><div class="mi-value">${p.endDate||'—'}</div></div>
+    </div>
+    ${p.level?`<div class="preview-section"><div class="ps-title">مستوى الأداء الحالي</div><div class="ps-item">${p.level}</div></div>`:''}
+    ${p.strengths?`<div class="preview-section"><div class="ps-title">نقاط القوة</div><div class="ps-item">${p.strengths}</div></div>`:''}
+    ${p.areas?`<div class="preview-section"><div class="ps-title">مجالات التحسن</div><div class="ps-item">${p.areas}</div></div>`:''}
+    ${p.reinforcer?`<div class="preview-section"><div class="ps-title">المعزز المفضل</div><div class="ps-item">${p.reinforcer}</div></div>`:''}
+    ${allG.length?`<div class="preview-section"><div class="ps-title">🎯 الأهداف (${allG.length})</div>${allG.map((g,i)=>`<div class="ps-item"><strong>${i+1}.</strong> ${g.text} <span style="font-size:10px;color:var(--text-muted)">· ${g.cat||''} · ${g.src}</span></div>`).join('')}</div>`:`<div style="text-align:center;padding:12px;color:var(--text-muted);font-size:13px">لم يتم تحديد أهداف للخطة</div>`}
+    ${inc.length?`<div class="preview-section"><div class="ps-title">📈 سلوكيات لزيادتها (${inc.length})</div>${inc.map((b,i)=>`<div class="ps-item"><strong>${i+1}.</strong> ${b.behavior}${b.strategy?' <span style="font-size:10px;color:var(--teal)">· '+b.strategy+'</span>':''}${b.target?' <span style="font-size:10px;color:var(--text-muted)">→ '+b.target+'%</span>':''}</div>`).join('')}</div>`:''}
+    ${dec.length?`<div class="preview-section"><div class="ps-title">📉 سلوكيات لتقليلها (${dec.length})</div>${dec.map((b,i)=>`<div class="ps-item red-border"><strong>${i+1}.</strong> ${b.behavior}${b.strategy?' <span style="font-size:10px;color:var(--red)">· '+b.strategy+'</span>':''}${b.target?' <span style="font-size:10px;color:var(--text-muted)">→ '+b.target+'%</span>':''}</div>`).join('')}</div>`:''}
+  `;
+}
+function copyPlanJSON(){navigator.clipboard.writeText(JSON.stringify(collectPlan(),null,2)).then(()=>showToast('✅ تم نسخ بيانات الخطة'));}
+
+/* ══════════════════════════════════════
+   COLLECT SESSION DATA
+══════════════════════════════════════ */
+function collectData(){
+  const abc=[];
+  document.querySelectorAll('#abcContainer .abc-row').forEach(row=>{
+    const i=row.querySelectorAll('input');
+    abc.push({time:i[0]?.value,antecedent:i[1]?.value,behavior:i[2]?.value,consequence:i[3]?.value,notes:i[4]?.value});
+  });
+  const positive=[];
+  document.querySelectorAll('#posContainer .abc-row').forEach(row=>{
+    const i=row.querySelectorAll('input,select');
+    positive.push({behavior:i[0]?.value,reinforcement:i[1]?.value,frequency:i[2]?.value});
+  });
+  const challenging=[];
+  document.querySelectorAll('#negContainer .abc-row').forEach(row=>{
+    const i=row.querySelectorAll('input');
+    const intBtn=row.querySelector('.int-btn.active');
+    challenging.push({behavior:i[0]?.value,frequency:i[1]?.value,duration:i[2]?.value,intensity:intBtn?.textContent||''});
+  });
+  const goals=[];
+  document.querySelectorAll('#goalsContainer .abc-row').forEach(row=>{
+    const i=row.querySelectorAll('input,select');
+    const libId=row.dataset.libId||null;
+    const glb=libId?GL.find(g=>g.id===libId):null;
+    goals.push({text:i[0]?.value,achieved:i[1]?.value,successPct:i[2]?.value,libId,source:glb?BOOKS[glb.book].title:'يدوي'});
+  });
+  return {
+    sessionDate:document.getElementById('sessionDate').value,
+    sessionNum:document.getElementById('sessionNum').value,
+    targetBehavior:document.getElementById('targetBehavior').value,
+    pctItems:pctItems.map(p=>({label:p.label,value:p.value})),generalNotes:document.getElementById('generalNotes').value,
+    sheetUrl:document.getElementById('sheetUrl').value,
+    abc,positive,challenging,goals
+  };
+}
+
+function buildSummary(){
+  const s=loadRoster().find(s=>s.id===currentStudentId);
+  document.getElementById('summaryStats').innerHTML=`
+    <div class="stat-card"><div class="val" style="color:var(--purple)">${document.querySelectorAll('#abcContainer .abc-row').length}</div><div class="lbl">ABC</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--teal)">${document.querySelectorAll('#posContainer .abc-row').length}</div><div class="lbl">سلوك إيجابي</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)">${document.querySelectorAll('#negContainer .abc-row').length}</div><div class="lbl">سلوك تحدي</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--amber)">${pctItems.length?Math.round(pctItems.reduce((a,p)=>a+(p.value||0),0)/pctItems.length):0}%</div><div class="lbl">متوسط النسب</div></div>
+  `;
+  document.getElementById('summaryChips').innerHTML=`
+    <span class="chip chip-teal">👤 ${s?.name||'—'}</span>
+    <span class="chip chip-teal">📅 ${document.getElementById('sessionDate').value}</span>
+    <span class="chip chip-amber">📊 ${pctItems.length} مهارات مقيسة</span>
+    <span class="chip chip-teal">🎯 ${document.querySelectorAll('#goalsContainer .abc-row').length} أهداف</span>
+    <span class="chip chip-purple">📋 ${planSelGoals.size+planCustomGoalsList.length} في الخطة</span>
+  `;
+}
+
+async function submitData(){
+  const url=document.getElementById('sheetUrl').value.trim();
+  if(!url){showToast('⚠️ أدخل رابط Apps Script');return;}
+  const s=loadRoster().find(s=>s.id===currentStudentId);
+  const data={...collectData(),studentName:s?.name,className:s?.className,teacher:'Mr. Mostafa Eid',timestamp:new Date().toISOString()};
+  showToast('⏳ جاري الإرسال...');
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    showToast('✅ تم الإرسال!');
+  }catch(e){showToast('❌ فشل الإرسال.');}
+}
+
+function copyJSON(){
+  const s=loadRoster().find(s=>s.id===currentStudentId);
+  navigator.clipboard.writeText(JSON.stringify({...collectData(),studentName:s?.name,plan:collectPlan(),timestamp:new Date().toISOString()},null,2)).then(()=>showToast('✅ تم النسخ!'));
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+
+
+/* ══════════════════════════════════════
+   AUTH SYSTEM
+══════════════════════════════════════ */
+const LS_ACCOUNTS = 'aba_accounts_v1';
+const LS_SESSION  = 'aba_session_v1';
+let currentTeacherId = null;
+
+// Avatar colors for teacher accounts
+const TCOLS = [
+  {bg:'#E1F5EE',text:'#0F6E56'},{bg:'#E6F1FB',text:'#185FA5'},
+  {bg:'#FAEEDA',text:'#BA7517'},{bg:'#EEEDFE',text:'#534AB7'},
+  {bg:'#FCEBEB',text:'#A32D2D'},{bg:'#dcfce7',text:'#166534'},
+];
+
+function loadAccounts(){ return JSON.parse(localStorage.getItem(LS_ACCOUNTS)||'[]'); }
+function saveAccounts(a){ localStorage.setItem(LS_ACCOUNTS, JSON.stringify(a)); }
+function loadSession(){ return JSON.parse(localStorage.getItem(LS_SESSION)||'null'); }
+function saveSession(tid){ localStorage.setItem(LS_SESSION, JSON.stringify(tid)); }
+function clearSession(){ localStorage.removeItem(LS_SESSION); }
+
+/* Override storage functions to be teacher-scoped */
+const _origLoadRoster = loadRoster;
+const _origSaveRoster = saveRoster;
+const _origLoadSD = loadSD;
+const _origSaveSD = saveSD;
+
+function loadRoster(){
+  if(!currentTeacherId) return [];
+  return JSON.parse(localStorage.getItem('aba_roster_'+currentTeacherId)||'[]');
+}
+function saveRoster(r){
+  if(!currentTeacherId) return;
+  localStorage.setItem('aba_roster_'+currentTeacherId, JSON.stringify(r));
+}
+function loadSD(id){
+  if(!currentTeacherId) return defSD();
+  return JSON.parse(localStorage.getItem('aba_sd_'+currentTeacherId+'_'+id)||'null')||defSD();
+}
+function saveSD(id,d){
+  if(!currentTeacherId) return;
+  localStorage.setItem('aba_sd_'+currentTeacherId+'_'+id, JSON.stringify(d));
+}
+
+function hashPIN(pin){ 
+  // Simple hash (not cryptographic, but adds basic obfuscation)
+  let h=0; for(let c of (pin+'aba_salt_2025')) h=((h<<5)-h)+c.charCodeAt(0)|0;
+  return h.toString(36);
+}
+
+function initAuth(){
+  const session = loadSession();
+  const accounts = loadAccounts();
+  if(session && accounts.find(a=>a.id===session)){
+    // Auto-login from saved session
+    loginTeacher(session);
+    return;
+  }
+  showLogin();
+}
+
+function showLogin(){
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('screen-roster').classList.remove('active');
+  document.getElementById('screen-student').classList.remove('active');
+  const accounts = loadAccounts();
+  if(accounts.length === 0){
+    gotoStep('lstep-email');
+  } else {
+    renderAccountsList();
+    gotoStep('lstep-accounts');
+  }
+}
+
+function renderAccountsList(){
+  const accounts = loadAccounts();
+  const list = document.getElementById('accountsList');
+  list.innerHTML = accounts.map((a,i)=>{
+    const col = TCOLS[i % TCOLS.length];
+    const initials = a.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<div class="account-item" onclick="selectAccount('${a.id}')">
+      <div class="account-avatar" style="background:${col.bg};color:${col.text}">${initials}</div>
+      <div class="account-info">
+        <div class="account-name">${a.name}</div>
+        <div class="account-email">${a.email}</div>
+        ${a.school?`<div style="font-size:10px;color:var(--text-muted)">${a.school}</div>`:''}
+      </div>
+      <button class="account-del" onclick="event.stopPropagation();deleteAccount('${a.id}')" title="حذف الحساب">×</button>
+    </div>`;
+  }).join('');
+}
+
+let pendingEmail = '';
+
+function gotoStep(stepId){
+  document.querySelectorAll('.login-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(stepId).classList.add('active');
+  document.getElementById('loginError').classList.remove('show');
+  // Focus first input
+  const inp = document.getElementById(stepId)?.querySelector('input');
+  if(inp) setTimeout(()=>inp.focus(), 200);
+}
+
+function showLoginError(msg){
+  const el = document.getElementById('loginError');
+  el.textContent = msg; el.classList.add('show');
+}
+
+function checkEmail(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  if(!email || !email.includes('@')){ showLoginError('أدخل بريد إلكتروني صحيح'); return; }
+  pendingEmail = email;
+  const accounts = loadAccounts();
+  const existing = accounts.find(a=>a.email===email);
+  if(existing){
+    selectAccount(existing.id);
+  } else {
+    document.getElementById('regEmailDisplay').textContent = email;
+    gotoStep('lstep-register');
+  }
+}
+
+function selectAccount(id){
+  const accounts = loadAccounts();
+  const acc = accounts.find(a=>a.id===id);
+  if(!acc) return;
+  pendingEmail = acc.email;
+  const idx = accounts.indexOf(acc);
+  const col = TCOLS[idx % TCOLS.length];
+  const initials = acc.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('pinAvatar').textContent = initials;
+  document.getElementById('pinAvatar').style.background = col.bg;
+  document.getElementById('pinAvatar').style.color = col.text;
+  document.getElementById('pinNameDisplay').textContent = acc.name;
+  document.getElementById('pinEmailDisplay').textContent = acc.email;
+  // Clear pin fields
+  ['lpin1','lpin2','lpin3','lpin4'].forEach(id=>document.getElementById(id).value='');
+  gotoStep('lstep-pin');
+  setTimeout(()=>document.getElementById('lpin1').focus(),200);
+}
+
+function pinMove(el, nextId, prevId){
+  if(el.value.length===1 && nextId) document.getElementById(nextId)?.focus();
+  if(el.value==='' && prevId) document.getElementById(prevId)?.focus();
+}
+
+function getPIN(prefix){
+  return ['1','2','3','4'].map(n=>document.getElementById(prefix+'pin'+n).value).join('');
+}
+
+function tryAutoLogin(){
+  const pin = getPIN('l');
+  if(pin.length===4) setTimeout(doLogin, 150);
+}
+
+function doRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const school = document.getElementById('regSchool').value.trim();
+  const pin = getPIN('r');
+  if(!name){ showLoginError('أدخل اسمك الكامل'); return; }
+  if(pin.length!==4||!/^\d{4}$/.test(pin)){ showLoginError('أدخل رمز PIN من 4 أرقام'); return; }
+  const accounts = loadAccounts();
+  if(accounts.find(a=>a.email===pendingEmail)){ showLoginError('هذا البريد مسجل بالفعل'); return; }
+  const newAcc = {
+    id: 'teacher_'+Date.now(),
+    name, email: pendingEmail, school,
+    pinHash: hashPIN(pin),
+    createdAt: new Date().toISOString()
+  };
+  accounts.push(newAcc);
+  saveAccounts(accounts);
+  loginTeacher(newAcc.id);
+}
+
+function doLogin(){
+  const pin = getPIN('l');
+  if(pin.length!==4){ showLoginError('أدخل رمز PIN كاملاً (4 أرقام)'); return; }
+  const accounts = loadAccounts();
+  const acc = accounts.find(a=>a.email===pendingEmail);
+  if(!acc){ showLoginError('الحساب غير موجود'); return; }
+  if(acc.pinHash !== hashPIN(pin)){ 
+    showLoginError('رمز PIN غير صحيح ❌');
+    ['lpin1','lpin2','lpin3','lpin4'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('lpin1').focus();
+    return;
+  }
+  loginTeacher(acc.id);
+}
+
+function loginTeacher(tid){
+  const accounts = loadAccounts();
+  const acc = accounts.find(a=>a.id===tid);
+  if(!acc) { showLogin(); return; }
+  currentTeacherId = tid;
+  saveSession(tid);
+  // Update header
+  const idx = accounts.indexOf(acc);
+  const col = TCOLS[idx % TCOLS.length];
+  const initials = acc.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const avatar = document.getElementById('headerAvatar');
+  if(avatar){
+    avatar.textContent = initials;
+    avatar.style.background = col.bg;
+    avatar.style.color = col.text;
+  }
+  document.getElementById('rosterSubtitle').textContent = acc.name + (acc.school?' · '+acc.school:'');
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-roster').classList.add('active');
+  renderRoster();
+  showToast('👋 أهلاً ' + acc.name.split(' ')[0] + '!');
+}
+
+function confirmLogout(){
+  if(confirm('تسجيل الخروج من الحساب الحالي؟')){
+    clearSession();
+    currentTeacherId = null;
+    document.getElementById('screen-roster').classList.remove('active');
+    document.getElementById('screen-student').classList.remove('active');
+    showLogin();
+  }
+}
+
+function deleteAccount(id){
+  if(!confirm('حذف هذا الحساب وجميع بياناته نهائيًا؟')) return;
+  // Remove all student data for this teacher
+  const roster = JSON.parse(localStorage.getItem('aba_roster_'+id)||'[]');
+  roster.forEach(s => localStorage.removeItem('aba_sd_'+id+'_'+s.id));
+  localStorage.removeItem('aba_roster_'+id);
+  // Remove account
+  const accounts = loadAccounts().filter(a=>a.id!==id);
+  saveAccounts(accounts);
+  if(currentTeacherId===id){ clearSession(); currentTeacherId=null; }
+  renderAccountsList();
+  if(accounts.length===0) gotoStep('lstep-email');
+  showToast('🗑 تم حذف الحساب');
+}
+
+/* INIT */
+initAuth();
+</script>
+</body>
+</html>
